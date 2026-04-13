@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart School - Typing Practice</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = { theme: { extend: { colors: { primary: '#6366f1', secondary: '#8b5cf6', accent: '#f59e0b' } } } }
+    </script>
+    <style>
+        body { font-family: 'Poppins', sans-serif; }
+        .coin-icon { animation: pulse 2s infinite; }
+        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+        .correct { color: #22c55e; }
+        .incorrect { color: #ef4444; background-color: #fee2e2; border-radius: 2px; }
+        .current { background-color: #e0e7ff; border-radius: 2px; }
+        .key-pressed { transform: scale(0.95); background-color: #d1d5db; }
+        .stat-up { animation: slideUp 0.3s ease; }
+        @keyframes slideUp { from { transform: translateY(10px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        .keyboard-key { transition: all 0.1s ease; }
+        .keyboard-key:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+        .gradient-bg { background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #a855f7 100%) !important; }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen">
+    <nav class="gradient-bg text-white sticky top-0 z-50 shadow-lg">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-1">
+                    <div class="w-12 h-12 bg-white/20 rounded-full overflow-hidden flex items-center justify-center shrink-0">
+                        <img src="./assets/logo-icon.png" alt="Smart School logo" class="w-[122%] h-[122%] object-cover max-w-none">
+                    </div>
+                    <div><h1 class="text-2xl font-bold">Smart School</h1><p class="text-sm text-purple-200">Learning platform</p></div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <a href="#typing" class="px-4 py-2 bg-white/20 hover:bg-white/30 rounded-full transition"><i class="fas fa-keyboard mr-2"></i>Typing Practice</a>
+                    <div class="bg-white/20 px-4 py-2 rounded-full flex items-center space-x-2"><i class="fas fa-coins coin-icon text-yellow-300"></i><span id="navCoins" class="font-bold">1000</span></div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <section id="typing" class="py-12">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-8">
+                <h2 class="text-4xl font-bold text-gray-800 mb-4"><i class="fas fa-keyboard text-indigo-500 mr-3"></i>Typing Practice</h2>
+                <p class="text-gray-600 text-lg">Practice to improve your typing speed and accuracy!</p>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+                <div class="bg-white rounded-2xl shadow-lg p-6 text-center"><div class="text-3xl font-bold text-indigo-600" id="wpm">0</div><div class="text-gray-500 text-sm">Words per minute (WPM)</div></div>
+                <div class="bg-white rounded-2xl shadow-lg p-6 text-center"><div class="text-3xl font-bold text-green-500" id="accuracy">100%</div><div class="text-gray-500 text-sm">Accuracy (%)</div></div>
+                <div class="bg-white rounded-2xl shadow-lg p-6 text-center"><div class="text-3xl font-bold text-purple-500" id="timeElapsed">00:00</div><div class="text-gray-500 text-sm">Time</div></div>
+                <div class="bg-white rounded-2xl shadow-lg p-6 text-center"><div class="text-3xl font-bold text-orange-500" id="charactersTyped">0</div><div class="text-gray-500 text-sm">Characters</div></div>
+            </div>
+
+            <div class="flex justify-center gap-4 mb-6 flex-wrap">
+                <button onclick="setDifficulty('easy')" id="btn-easy" class="px-6 py-2 bg-green-500 text-white rounded-full font-semibold transition hover:bg-green-600"><i class="fas fa-snowflake mr-2"></i>Easy</button>
+                <button onclick="setDifficulty('medium')" id="btn-medium" class="px-6 py-2 bg-yellow-500 text-white rounded-full font-semibold transition hover:bg-yellow-600"><i class="fas fa-fire mr-2"></i>Medium</button>
+                <button onclick="setDifficulty('hard')" id="btn-hard" class="px-6 py-2 bg-red-500 text-white rounded-full font-semibold transition hover:bg-red-600"><i class="fas fa-bolt mr-2"></i>Hard</button>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-xl p-8 mb-6 max-w-4xl mx-auto">
+                <div id="textDisplay" class="text-2xl leading-relaxed font-mono text-gray-800 select-none" dir="ltr"></div>
+                <input type="text" id="typingInput" class="w-full mt-6 p-4 border-2 border-indigo-200 rounded-xl focus:border-indigo-500 focus:outline-none text-lg" placeholder="Type here..." autocomplete="off" dir="ltr">
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-xl p-6 max-w-4xl mx-auto mb-6">
+                <h3 class="text-center text-gray-600 mb-4 font-semibold"><i class="fas fa-laptop mr-2"></i>Virtual Keyboard</h3>
+                <div id="keyboard" class="space-y-2"></div>
+            </div>
+
+            <div class="flex justify-center gap-4 max-w-4xl mx-auto">
+                <button onclick="startTest()" class="px-8 py-3 bg-gradient-to-r from-indigo-500 to-purple-500 text-white rounded-xl font-bold hover:from-indigo-600 hover:to-purple-600 transition"><i class="fas fa-play mr-2"></i>Start</button>
+                <button onclick="resetTest()" class="px-8 py-3 bg-gray-500 text-white rounded-xl font-bold hover:bg-gray-600 transition"><i class="fas fa-redo mr-2"></i>Restart</button>
+                <button onclick="showResults()" class="px-8 py-3 bg-gradient-to-r from-green-500 to-emerald-500 text-white rounded-xl font-bold hover:from-green-600 hover:to-emerald-600 transition"><i class="fas fa-chart-bar mr-2"></i>Results</button>
+            </div>
+
+            <div class="max-w-4xl mx-auto mt-8">
+                <h3 class="text-xl font-bold text-gray-800 mb-4"><i class="fas fa-history text-indigo-500 mr-2"></i>Recent Results</h3>
+                <div id="historyList" class="space-y-3"></div>
+            </div>
+        </div>
+    </section>
+
+    <div id="resultsModal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center">
+        <div class="bg-white rounded-2xl p-8 max-w-md mx-4 w-full">
+            <div class="text-center mb-6">
+                <div class="w-20 h-20 bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full flex items-center justify-center mx-auto mb-4"><i class="fas fa-trophy text-4xl text-white"></i></div>
+                <h3 class="text-2xl font-bold text-gray-800">Practice Completed!</h3>
+            </div>
+            <div class="space-y-4 mb-6">
+                <div class="flex justify-between items-center p-3 bg-gray-50 rounded-xl"><span class="text-gray-600"><i class="fas fa-tachometer-alt text-indigo-500 mr-2"></i>WPM</span><span class="text-2xl font-bold text-indigo-600" id="resultWpm">0</span></div>
+                <div class="flex justify-between items-center p-3 bg-gray-50 rounded-xl"><span class="text-gray-600"><i class="fas fa-bullseye text-green-500 mr-2"></i>Accuracy</span><span class="text-2xl font-bold text-green-500" id="resultAccuracy">0%</span></div>
+                <div class="flex justify-between items-center p-3 bg-gray-50 rounded-xl"><span class="text-gray-600"><i class="fas fa-clock text-purple-500 mr-2"></i>Time</span><span class="text-2xl font-bold text-purple-500" id="resultTime">00:00</span></div>
+                <div class="flex justify-between items-center p-3 bg-gray-50 rounded-xl"><span class="text-gray-600"><i class="fas fa-keyboard text-orange-500 mr-2"></i>Characters</span><span class="text-2xl font-bold text-orange-500" id="resultChars">0</span></div>
+            </div>
+            <div class="flex justify-between items-center p-4 bg-gradient-to-r from-indigo-500 to-purple-500 rounded-xl text-white"><span class="font-semibold">Coins earned!</span><span class="text-xl font-bold" id="resultCoins">+0</span></div>
+            <button onclick="closeResults()" class="w-full mt-4 py-3 bg-gray-500 text-white rounded-xl font-bold hover:bg-gray-600 transition">Close</button>
+        </div>
+    </div>
+
+    <footer class="bg-gray-800 text-white py-8 mt-12">
+        <div class="container mx-auto px-4 text-center">
+            <div class="flex justify-center space-x-6 mb-4">
+                <a href="#" class="text-2xl hover:text-indigo-400 transition"><i class="fab fa-telegram"></i></a>
+                <a href="#" class="text-2xl hover:text-indigo-400 transition"><i class="fab fa-instagram"></i></a>
+                <a href="#" class="text-2xl hover:text-indigo-400 transition"><i class="fab fa-youtube"></i></a>
+            </div>
+            <p class="text-gray-400">&copy; 2024 Smart School</p>
+        </div>
+    </footer>
+
+    <script>
+        const texts = {
+            easy: ["The quick brown fox jumps over the lazy dog.", "Pack my box with five dozen liquor jugs.", "How vexingly quick bright minds!", "A quick movement of the enemy will jeopardize.", "Sphinx of black quartz, judge my vow."],
+            medium: ["The five boxing wizards jump quickly. It was the best of times.", "All your dreams can come true if you have the courage to pursue them.", "Success is not final, failure is not fatal.", "The only way to do great work is to love what you do.", "Life is what happens when you're busy making other plans."],
+            hard: ["In the beginning, the universe was created. This has made a lot of people very angry.", "The world is a book, and those who do not travel read only one page.", "To be yourself in a world that is constantly trying to make you something else.", "The future belongs to those who believe in the beauty of their dreams.", "Innovation distinguishes between a leader and a follower."]
+        };
+
+        let currentDifficulty = 'easy', currentText = '', currentIndex = 0, isStarted = false, startTime = 0, timerInterval = null, correctChars = 0, totalTyped = 0, history = [], coins = 1000;
+
+        const keyboardLayout = [
+            ['q','w','e','r','t','y','u','i','o','p'],
+            ['a','s','d','f','g','h','j','k','l'],
+            ['z','x','c','v','b','n','m','Backspace'],
+            ['Space']
+        ];
+
+        function initKeyboard() {
+            const keyboard = document.getElementById('keyboard');
+            keyboard.innerHTML = keyboardLayout.map(row => `<div class="flex justify-center gap-1">${row.map(key => {
+                if (key === 'Space') return `<div class="keyboard-key w-80 h-12 bg-gray-200 rounded-lg flex items-center justify-center text-gray-600 font-semibold cursor-pointer" data-key=" ">Space</div>`;
+                if (key === 'Backspace') return `<div class="keyboard-key w-20 h-12 bg-gray-200 rounded-lg flex items-center justify-center text-gray-600 font-semibold cursor-pointer" data-key="Backspace"><i class="fas fa-backspace"></i></div>`;
+                return `<div class="keyboard-key w-10 h-10 bg-gray-200 rounded-lg flex items-center justify-center text-gray-600 font-semibold cursor-pointer uppercase" data-key="${key}">${key}</div>`;
+            }).join('')}</div>`).join('');
+
+            document.querySelectorAll('.keyboard-key').forEach(key => {
+                key.addEventListener('click', () => {
+                    const keyVal = key.dataset.key;
+                    if (keyVal === 'Backspace') handleBackspace();
+                    else if (keyVal === ' ') handleKeyPress(' ');
+                    else handleKeyPress(keyVal);
+                });
+            });
+        }
+
+        function highlightKey(char) {
+            document.querySelectorAll('.keyboard-key').forEach(key => {
+                key.classList.remove('bg-indigo-500', 'text-white');
+                if (key.dataset.key === char.toLowerCase() || (char === ' ' && key.dataset.key === ' ')) {
+                    key.classList.add('bg-indigo-500', 'text-white', 'key-pressed');
+                    setTimeout(() => key.classList.remove('key-pressed'), 100);
+                }
+            });
+        }
+
+        function setDifficulty(level) {
+            currentDifficulty = level;
+            document.querySelectorAll('[id^="btn-"]').forEach(btn => btn.classList.remove('ring-4', 'ring-offset-2'));
+            document.getElementById(`btn-${level}`).classList.add('ring-4', 'ring-offset-2', 'ring-indigo-400');
+            loadNewText();
+        }
+
+        function loadNewText() { const textArray = texts[currentDifficulty]; currentText = textArray[Math.floor(Math.random() * textArray.length)]; currentIndex = 0; renderText(); }
+
+        function renderText() {
+            const display = document.getElementById('textDisplay');
+            let html = '';
+            for (let i = 0; i < currentText.length; i++) {
+                if (i === currentIndex) html += `<span class="current">${currentText[i]}</span>`;
+                else if (i < currentIndex) html += `<span class="correct">${currentText[i]}</span>`;
+                else html += currentText[i];
+            }
+            display.innerHTML = html;
+        }
+
+        function startTest() { if (isStarted) return; isStarted = true; startTime = Date.now(); document.getElementById('typingInput').focus(); timerInterval = setInterval(updateTimer, 1000); }
+
+        function resetTest() { isStarted = false; currentIndex = 0; correctChars = 0; totalTyped = 0; clearInterval(timerInterval); document.getElementById('typingInput').value = ''; document.getElementById('wpm').textContent = '0'; document.getElementById('accuracy').textContent = '100%'; document.getElementById('timeElapsed').textContent = '00:00'; document.getElementById('charactersTyped').textContent = '0'; loadNewText(); }
+
+        function updateTimer() { const elapsed = Math.floor((Date.now() - startTime) / 1000); const m = Math.floor(elapsed / 60); const s = elapsed % 60; document.getElementById('timeElapsed').textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`; updateStats(); }
+
+        function updateStats() { const elapsed = (Date.now() - startTime) / 1000 / 60; const wpm = elapsed > 0 ? Math.round((correctChars / 5) / elapsed) : 0; const accuracy = totalTyped > 0 ? Math.round((correctChars / totalTyped) * 100) : 100; document.getElementById('wpm').textContent = wpm; document.getElementById('accuracy').textContent = accuracy + '%'; document.getElementById('charactersTyped').textContent = totalTyped; }
+
+        function handleKeyPress(char) {
+            if (!isStarted) startTest();
+            highlightKey(char);
+            if (currentIndex >= currentText.length) return;
+            totalTyped++;
+            if (char === currentText[currentIndex]) correctChars++;
+            currentIndex++;
+            renderText(); updateStats();
+            if (currentIndex >= currentText.length) finishTest();
+        }
+
+        function handleBackspace() { document.getElementById('typingInput').value = document.getElementById('typingInput').value.slice(0, -1); }
+
+        document.getElementById('typingInput').addEventListener('input', (e) => { const typed = e.target.value; if (typed.length > 0) { handleKeyPress(typed[typed.length - 1]); e.target.value = ''; } });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Backspace') { e.preventDefault(); handleBackspace(); } else if (e.key.length === 1 && !e.ctrlKey) { e.preventDefault(); handleKeyPress(e.key); } });
+
+        function finishTest() {
+            clearInterval(timerInterval); isStarted = false;
+            const elapsed = Math.floor((Date.now() - startTime) / 1000);
+            const wpm = Math.round((correctChars / 5) / (elapsed / 60));
+            const accuracy = Math.round((correctChars / totalTyped) * 100);
+            const earnedCoins = Math.round(wpm * 0.5 + accuracy * 0.1);
+            coins += earnedCoins;
+            document.getElementById('navCoins').textContent = coins;
+            const result = { wpm, accuracy, time: elapsed, chars: totalTyped, coins: earnedCoins, date: new Date().toLocaleDateString() };
+            history.unshift(result); if (history.length > 10) history.pop();
+            renderHistory(); showResultsModal(result);
+        }
+
+        function showResults() { if (history.length > 0) showResultsModal(history[0]); }
+
+        function showResultsModal(result) {
+            const elapsed = result.time, m = Math.floor(elapsed / 60), s = elapsed % 60;
+            document.getElementById('resultWpm').textContent = result.wpm;
+            document.getElementById('resultAccuracy').textContent = result.accuracy + '%';
+            document.getElementById('resultTime').textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+            document.getElementById('resultChars').textContent = result.chars;
+            document.getElementById('resultCoins').textContent = '+' + result.coins;
+            document.getElementById('resultsModal').classList.remove('hidden');
+        }
+
+        function closeResults() { document.getElementById('resultsModal').classList.add('hidden'); }
+
+        function renderHistory() {
+            const list = document.getElementById('historyList');
+            if (history.length === 0) { list.innerHTML = '<p class="text-gray-500 text-center py-4">No results yet</p>'; return; }
+            list.innerHTML = history.map((h, i) => `
+                <div class="bg-white rounded-xl shadow p-4 flex items-center justify-between stat-up">
+                    <div class="flex items-center space-x-4"><div class="w-10 h-10 bg-indigo-100 rounded-full flex items-center justify-center text-indigo-600 font-bold">${i + 1}</div><div><div class="font-semibold text-gray-800">${h.date}</div><div class="text-sm text-gray-500">${h.wpm} WPM | ${h.accuracy}% accuracy</div></div></div>
+                    <div class="flex items-center text-yellow-500 font-bold"><i class="fas fa-coins mr-2"></i>+${h.coins}</div>
+                </div>
+            `).join('');
+        }
+
+        document.getElementById('resultsModal').addEventListener('click', (e) => { if (e.target === document.getElementById('resultsModal')) closeResults(); });
+        initKeyboard(); loadNewText(); renderHistory(); document.getElementById('btn-easy').classList.add('ring-4', 'ring-offset-2', 'ring-indigo-400');
+    </script>
+</body>
+</html>
